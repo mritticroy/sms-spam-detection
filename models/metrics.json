@@ -1,0 +1,271 @@
+{
+  "best_model": "Multinomial Naive Bayes",
+  "trained_at": "2026-12-18T16:06:51.256987+00:00",
+  "dataset": {
+    "raw_rows": 5574,
+    "dropped_invalid": 0,
+    "raw_ham": 4827,
+    "raw_spam": 747,
+    "duplicates_removed": 414,
+    "final_rows": 5160,
+    "final_ham": 4518,
+    "final_spam": 642,
+    "train_rows": 4128,
+    "test_rows": 1032,
+    "test_ham": 904,
+    "test_spam": 128,
+    "deduplicated": true,
+    "test_size": 0.2,
+    "cv_folds": 5
+  },
+  "best_test_metrics": {
+    "accuracy": 0.9884,
+    "precision": 0.9531,
+    "recall": 0.9531,
+    "f1": 0.9531,
+    "roc_auc": 0.9932,
+    "pr_auc": 0.976,
+    "confusion_matrix": {
+      "tn": 898,
+      "fp": 6,
+      "fn": 6,
+      "tp": 122
+    }
+  },
+  "best_cv_metrics": {
+    "f1_mean": 0.9557,
+    "f1_std": 0.0142,
+    "precision_mean": 0.9665,
+    "recall_mean": 0.9456,
+    "accuracy_mean": 0.9891,
+    "roc_auc_mean": 0.99
+  },
+  "models": [
+    {
+      "name": "Multinomial Naive Bayes",
+      "cv": {
+        "f1_mean": 0.9557,
+        "f1_std": 0.0142,
+        "precision_mean": 0.9665,
+        "recall_mean": 0.9456,
+        "accuracy_mean": 0.9891,
+        "roc_auc_mean": 0.99
+      },
+      "test": {
+        "accuracy": 0.9884,
+        "precision": 0.9531,
+        "recall": 0.9531,
+        "f1": 0.9531,
+        "roc_auc": 0.9932,
+        "pr_auc": 0.976,
+        "confusion_matrix": {
+          "tn": 898,
+          "fp": 6,
+          "fn": 6,
+          "tp": 122
+        }
+      }
+    },
+    {
+      "name": "Logistic Regression",
+      "cv": {
+        "f1_mean": 0.9543,
+        "f1_std": 0.0162,
+        "precision_mean": 0.9737,
+        "recall_mean": 0.9358,
+        "accuracy_mean": 0.9889,
+        "roc_auc_mean": 0.994
+      },
+      "test": {
+        "accuracy": 0.9903,
+        "precision": 0.9758,
+        "recall": 0.9453,
+        "f1": 0.9603,
+        "roc_auc": 0.9992,
+        "pr_auc": 0.9952,
+        "confusion_matrix": {
+          "tn": 901,
+          "fp": 3,
+          "fn": 7,
+          "tp": 121
+        }
+      }
+    },
+    {
+      "name": "Calibrated Linear SVM",
+      "cv": {
+        "f1_mean": 0.9541,
+        "f1_std": 0.0171,
+        "precision_mean": 0.9775,
+        "recall_mean": 0.9319,
+        "accuracy_mean": 0.9889,
+        "roc_auc_mean": 0.9946
+      },
+      "test": {
+        "accuracy": 0.9922,
+        "precision": 0.9839,
+        "recall": 0.9531,
+        "f1": 0.9683,
+        "roc_auc": 0.9988,
+        "pr_auc": 0.994,
+        "confusion_matrix": {
+          "tn": 902,
+          "fp": 2,
+          "fn": 6,
+          "tp": 122
+        }
+      }
+    },
+    {
+      "name": "Complement Naive Bayes",
+      "cv": {
+        "f1_mean": 0.934,
+        "f1_std": 0.0097,
+        "precision_mean": 0.9068,
+        "recall_mean": 0.963,
+        "accuracy_mean": 0.983,
+        "roc_auc_mean": 0.99
+      },
+      "test": {
+        "accuracy": 0.9806,
+        "precision": 0.8971,
+        "recall": 0.9531,
+        "f1": 0.9242,
+        "roc_auc": 0.9932,
+        "pr_auc": 0.976,
+        "confusion_matrix": {
+          "tn": 890,
+          "fp": 14,
+          "fn": 6,
+          "tp": 122
+        }
+      }
+    }
+  ],
+  "top_terms": {
+    "spam_terms": [
+      {
+        "term": "to __phone__",
+        "weight": 5.2364
+      },
+      {
+        "term": "__phone__",
+        "weight": 5.159
+      },
+      {
+        "term": "call __phone__",
+        "weight": 4.9426
+      },
+      {
+        "term": "claim",
+        "weight": 4.7922
+      },
+      {
+        "term": "prize",
+        "weight": 4.6355
+      },
+      {
+        "term": "__phone__ now",
+        "weight": 4.6238
+      },
+      {
+        "term": "__url__",
+        "weight": 4.4296
+      },
+      {
+        "term": "150p",
+        "weight": 4.3789
+      },
+      {
+        "term": "nokia",
+        "weight": 4.289
+      },
+      {
+        "term": "your mobile",
+        "weight": 4.2451
+      },
+      {
+        "term": "have won",
+        "weight": 4.2204
+      },
+      {
+        "term": "__phone__ to",
+        "weight": 4.1997
+      },
+      {
+        "term": "on __phone__",
+        "weight": 4.1697
+      },
+      {
+        "term": "to claim",
+        "weight": 4.1568
+      },
+      {
+        "term": "guaranteed",
+        "weight": 4.1386
+      }
+    ],
+    "ham_terms": [
+      {
+        "term": "gt",
+        "weight": 3.6865
+      },
+      {
+        "term": "lt",
+        "weight": 3.6846
+      },
+      {
+        "term": "lt gt",
+        "weight": 3.5932
+      },
+      {
+        "term": "lor",
+        "weight": 3.4801
+      },
+      {
+        "term": "da",
+        "weight": 3.4282
+      },
+      {
+        "term": "he",
+        "weight": 3.4142
+      },
+      {
+        "term": "\u00fc",
+        "weight": 3.3961
+      },
+      {
+        "term": "i ll",
+        "weight": 3.3814
+      },
+      {
+        "term": "i",
+        "weight": 3.1958
+      },
+      {
+        "term": "later",
+        "weight": 3.0621
+      },
+      {
+        "term": "she",
+        "weight": 3.0582
+      },
+      {
+        "term": "k",
+        "weight": 3.0195
+      },
+      {
+        "term": "lol",
+        "weight": 2.9512
+      },
+      {
+        "term": "anything",
+        "weight": 2.9119
+      },
+      {
+        "term": "come",
+        "weight": 2.8768
+      }
+    ]
+  }
+}

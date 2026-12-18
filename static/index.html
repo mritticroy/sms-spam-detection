@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>SMS Spam Detector</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">SD</div>
+          <div>
+            <h1>SMS Spam Detector</h1>
+            <p class="subtitle">Explainable machine learning classifier trained on the UCI SMS Spam Collection</p>
+          </div>
+        </div>
+        <div class="status-pill" id="model-status" role="status" aria-live="polite">
+          Loading model…
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <nav class="tab-bar" role="tablist" aria-label="Detector views">
+        <button
+          type="button"
+          class="tab-btn active"
+          role="tab"
+          id="tab-single"
+          aria-selected="true"
+          aria-controls="panel-single"
+          data-tab="single"
+        >
+          Single Check
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-batch"
+          aria-selected="false"
+          aria-controls="panel-batch"
+          data-tab="batch"
+        >
+          Batch Check
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-metrics"
+          aria-selected="false"
+          aria-controls="panel-metrics"
+          data-tab="metrics"
+        >
+          Model Metrics
+        </button>
+      </nav>
+
+      <!-- Single Check Panel -->
+      <section id="panel-single" class="tab-panel active" role="tabpanel" aria-labelledby="tab-single">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Analyze a Message</h2>
+            <form id="predict-form" novalidate>
+              <label for="sms-input" class="field-label">SMS message text</label>
+              <textarea
+                id="sms-input"
+                name="message"
+                rows="5"
+                placeholder="Paste or type an SMS message to check whether it is spam or legitimate…"
+                required
+              ></textarea>
+              <div class="form-meta">
+                <span id="char-count">0 characters</span>
+                <div class="actions">
+                  <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+                  <button type="submit" class="btn btn-primary" id="check-btn">Check Message</button>
+                </div>
+              </div>
+              <p class="error-text" id="single-error" role="alert" hidden></p>
+            </form>
+
+            <div class="samples">
+              <p class="samples-title">Try a sample message:</p>
+              <div class="sample-chips">
+                <button
+                  type="button"
+                  class="chip"
+                  data-sample="URGENT! You have won a £1,000 cash prize! Call 09061701461 now to claim. Valid 12 hours only!"
+                >
+                  Prize Scam
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-sample="Hey, are we still meeting at the coffee shop around 5:30 pm? Let me know if you're running late."
+                >
+                  Friend Meetup
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-sample="Free entry in 2 a weekly comp to win FA Cup tickets. Text WIN to 87121. T&amp;Cs apply www.example-win.co.uk"
+                >
+                  Promo Shortcode
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-sample="Your package has been delivered to the front porch. Reply STOP if you no longer wish to receive updates."
+                >
+                  Delivery Update
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card result-card" aria-live="polite" id="result-card">
+            <div class="empty-state" id="result-empty">
+              <div class="empty-icon" aria-hidden="true">?</div>
+              <h3>No message analyzed yet</h3>
+              <p>Enter a message on the left or pick a sample to see the spam score, risk level, and key terms driving the decision.</p>
+            </div>
+
+            <div id="result-content" hidden>
+              <div class="verdict-row">
+                <div>
+                  <span class="verdict-eyebrow">Classification</span>
+                  <h2 id="verdict-label" class="verdict-label">—</h2>
+                </div>
+                <span id="risk-badge" class="risk-badge">—</span>
+              </div>
+
+              <div class="meter-block">
+                <div class="meter-header">
+                  <span>Spam probability</span>
+                  <strong id="spam-prob-text">0.0%</strong>
+                </div>
+                <div class="meter-track" role="progressbar" aria-label="Spam probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="spam-progressbar">
+                  <div class="meter-fill" id="spam-meter-fill"></div>
+                </div>
+                <div class="meter-scale">
+                  <span>0% Safe</span>
+                  <span>50% Threshold</span>
+                  <span>100% Spam</span>
+                </div>
+              </div>
+
+              <div class="detail-group">
+                <h3>Top Contributing Terms</h3>
+                <div id="terms-list" class="terms-list"></div>
+              </div>
+
+              <div class="detail-group" id="signals-group" hidden>
+                <h3>Detected Patterns</h3>
+                <ul id="signals-list" class="signals-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card history-card" id="history-card" hidden>
+          <div class="card-header-row">
+            <h2>Recent Checks</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="clear-history-btn">Clear History</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Message</th>
+                  <th>Verdict</th>
+                  <th>Spam Prob</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Batch Check Panel -->
+      <section id="panel-batch" class="tab-panel" role="tabpanel" aria-labelledby="tab-batch" hidden>
+        <div class="card">
+          <h2>Batch SMS Check</h2>
+          <p class="muted">Paste one SMS message per line (up to 200 messages) to scan them all at once.</p>
+          <form id="batch-form" novalidate>
+            <label for="batch-input" class="field-label">Messages (one per line)</label>
+            <textarea
+              id="batch-input"
+              rows="7"
+              placeholder="Hey, can you call me back when you're free?&#10;WINNER!! Claim your free £500 voucher now at www.example.com&#10;I'll bring the notes to class tomorrow morning."
+            ></textarea>
+            <div class="form-meta">
+              <span id="batch-count">0 lines</span>
+              <div class="actions">
+                <button type="button" class="btn btn-ghost" id="batch-sample-btn">Load Examples</button>
+                <button type="submit" class="btn btn-primary" id="batch-submit-btn">Scan Messages</button>
+              </div>
+            </div>
+            <p class="error-text" id="batch-error" role="alert" hidden></p>
+          </form>
+
+          <div id="batch-results-wrap" hidden>
+            <div class="kpi-row compact">
+              <div class="kpi">
+                <span class="kpi-label">Total</span>
+                <strong class="kpi-value" id="batch-total">0</strong>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Spam</span>
+                <strong class="kpi-value text-spam" id="batch-spam">0</strong>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label">Legitimate (Ham)</span>
+                <strong class="kpi-value text-ham" id="batch-ham">0</strong>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Verdict</th>
+                    <th>Spam Prob</th>
+                    <th>Message</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metrics Panel -->
+      <section id="panel-metrics" class="tab-panel" role="tabpanel" aria-labelledby="tab-metrics" hidden>
+        <div class="kpi-row" id="metrics-kpis">
+          <div class="kpi">
+            <span class="kpi-label">Best Model</span>
+            <strong class="kpi-value kpi-sm" id="metric-model">—</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Test F1</span>
+            <strong class="kpi-value" id="metric-f1">—</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Precision</span>
+            <strong class="kpi-value" id="metric-precision">—</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Recall</span>
+            <strong class="kpi-value" id="metric-recall">—</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Accuracy</span>
+            <strong class="kpi-value" id="metric-accuracy">—</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">ROC-AUC</span>
+            <strong class="kpi-value" id="metric-auc">—</strong>
+          </div>
+        </div>
+
+        <div class="grid-two">
+          <div class="card">
+            <h2>Dataset &amp; Confusion Matrix</h2>
+            <p class="muted" id="dataset-summary">—</p>
+            <div class="cm-grid" aria-label="Confusion matrix">
+              <div class="cm-cell cm-header"></div>
+              <div class="cm-cell cm-header">Pred: Ham</div>
+              <div class="cm-cell cm-header">Pred: Spam</div>
+
+              <div class="cm-cell cm-header">Actual: Ham</div>
+              <div class="cm-cell cm-good">
+                <span class="cm-num" id="cm-tn">0</span>
+                <span class="cm-tag">True Neg</span>
+              </div>
+              <div class="cm-cell cm-warn">
+                <span class="cm-num" id="cm-fp">0</span>
+                <span class="cm-tag">False Pos</span>
+              </div>
+
+              <div class="cm-cell cm-header">Actual: Spam</div>
+              <div class="cm-cell cm-warn">
+                <span class="cm-num" id="cm-fn">0</span>
+                <span class="cm-tag">False Neg</span>
+              </div>
+              <div class="cm-cell cm-good">
+                <span class="cm-num" id="cm-tp">0</span>
+                <span class="cm-tag">True Pos</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Model Comparison (5-Fold CV &amp; Holdout)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>CV F1</th>
+                    <th>Test F1</th>
+                    <th>Prec</th>
+                    <th>Recall</th>
+                    <th>Acc</th>
+                  </tr>
+                </thead>
+                <tbody id="models-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-two">
+          <div class="card">
+            <h2>Strongest Spam Indicators</h2>
+            <div id="global-spam-terms" class="terms-list"></div>
+          </div>
+          <div class="card">
+            <h2>Strongest Ham Indicators</h2>
+            <div id="global-ham-terms" class="terms-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        Built with Python, scikit-learn, and the UCI SMS Spam Collection v.1 (Almeida &amp; Gómez Hidalgo, 2011).
+      </div>
+    </footer>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
